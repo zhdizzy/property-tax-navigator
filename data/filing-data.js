@@ -4599,7 +4599,7 @@ export const FILING = {
   "verifiedDate": "2026-10-21",
   "confidence": "verified",
   "dataCorrections": [
-   "The 'SC Totally Disabled Veterans and Surviving Spouses' row should note the discharge test is 'honorable or general (under honorable conditions)' (77-3506(2)(a)) and that Category 7 (100% SC TEMPORARY disability) gets the same 100% exemption but must refile annually with a fresh VA certification.",
+   "The 'Service-Connected Totally Disabled Veteran Homestead Exemption — 100% Exempt (Category 4V)' row should note the discharge test is 'honorable or general (under honorable conditions)' (77-3506(2)(a)) and that Category 7 (100% SC TEMPORARY disability) gets the same 100% exemption but must refile annually with a fresh VA certification.",
    "The 'Wartime Veteran ... Non-SC Totally Disabled' row's summary already notes 4V covers IU; the statute's wording is 'assignment of total disability rating for compensation pursuant to 38 C.F.R. 4.16' (77-3506(2)(a)(ii))."
   ],
   "notes": "Nebraska Legislature statute pages carry a note that LB826 (effective April 15, 2026) added the late-VA-certification route; the 2026 Form 458 instructions read here did not yet describe it, so the late-filing text quotes the statute. The Information Guide PDF was verified 200 but not opened. Appeal detail beyond the statutory cross-references (77-3519 county board of equalization; 77-3520) was not read."

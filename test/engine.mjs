@@ -78,6 +78,12 @@ ok(slugify('Fort Bend County', 'lower-hyphen') === 'fort-bend', 'slug hyphen'); 
   ok(programEligibility(prog, mk({ income: 60000 })).status === 'no', 'income over limit → no');
   ok(programEligibility({ name: 'Vehicle tax exemption', type: 'partial' }, mk({})).status === 'skip', 'vehicle skipped');
   ok(programEligibility({ name: 'Surviving Spouse of SM Killed in Line of Duty', type: 'full' }, mk({ mode: 'spouse' })).status === 'skip', 'KIA program skipped even in spouse mode');
+  // name filter is a word test: "(SAH)" in a name is an SAH program, "Sahara" is not
+  ok(programEligibility({ name: 'Homestead (SAH) Credit', type: 'full' }, mk({})).status === 'skip', 'SAH in parentheses classified as SAH');
+  // local-option programs are listed but never the headline program, dollar figure, or P&T upside (NY RPTL 458-a(11))
+  const ny = solve(mk({ state: 'NY' }), CTX), ny100 = solve(mk({ state: 'NY', isPT: false }), CTX);
+  ok(ny.eligible.some(p => p.prog.localOption) && !(ny.best && ny.best.prog.localOption), 'NY P&T: local-option full exemption listed, not the best program');
+  ok(!ny100.ptUpside || !/458-a\(11\)/.test(ny100.ptUpside.program), 'NY 100%: P&T upside does not credit the local-option exemption');
 }
 // Filing layer coverage report
 {

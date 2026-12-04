@@ -23,7 +23,7 @@ export function classifyProgram(prog) {
   if (/\bpows?\b|prisoner of war|medal of honor/.test(n)) return 'pow';
   if (/killed in|line of duty|died in service|kia/.test(n)) return 'kia';
   if (/surviving spouse|widow/.test(n)) return 'spouse';
-  if (/sah |specially adapted|va housing assistance|parapleg|amputee/.test(n)) return 'sah';
+  if (/\bsah\b|specially adapted|va housing assistance|parapleg|amputee/.test(n)) return 'sah';
   return 'standard';
 }
 
@@ -203,7 +203,10 @@ export function solve(s, ctx) {
   });
   const eligible = programs.filter(p => p.status === 'yes' || p.status === 'conditional');
   const ranked = [...eligible].sort((a, b) => (a.status === 'yes' ? 0 : 1) - (b.status === 'yes' ? 0 : 1) || b.savings - a.savings || (b.prog.type === 'full' ? 1 : 0) - (a.prog.type === 'full' ? 1 : 0));
-  const best = ranked[0] || null;
+  // Local-option programs (NY RPTL 458-a(11), CT's municipal TDIU exemption, NH RSA 72:28-b) exist only where the
+  // town or county adopted them. They stay in the program list as "conditional" but are never the headline
+  // program or dollar figure, matching calcPropertyTax() in state-benefits/script.js.
+  const best = ranked.find(p => !p.prog.localOption) || null;
   const savings = best ? best.savings : 0;
   const fullBill = (s.homeValue || 0) * rate;
   const noProgram = !!(filing && filing.noProgram) || !programs.length;
@@ -211,7 +214,7 @@ export function solve(s, ctx) {
   let ptUpside = null;
   if (!noProgram && (s.rating == null || s.rating < 100 || !s.isPT)) {
     const s2 = { ...s, rating: 100, isPT: true, isTDIU: false };
-    const alt = programs.map(p => ({ e: programEligibility(p.prog, s2), v: programSavings(p.prog, s2, rate), prog: p.prog })).filter(x => x.e.status !== 'skip' && x.e.status !== 'no').sort((a, b) => b.v - a.v)[0];
+    const alt = programs.map(p => ({ e: programEligibility(p.prog, s2), v: programSavings(p.prog, s2, rate), prog: p.prog })).filter(x => x.e.status !== 'skip' && x.e.status !== 'no' && !x.prog.localOption).sort((a, b) => b.v - a.v)[0];
     if (alt && alt.v > savings + 1) ptUpside = { savings: alt.v, program: alt.prog.name };
   }
   const deadline = deadlineStatus(filing, today);
