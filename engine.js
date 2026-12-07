@@ -77,7 +77,10 @@ export function programSavings(prog, s, rate) {
       .sort((a, b) => { const av = parseTierValue(a.value), bv = parseTierValue(b.value); if (bv === 'full') return 1; if (av === 'full') return -1; return (bv || 0) - (av || 0); })[0];
     if (!tier) return 0;
     if (tier.fraction) return homeValue * rate * tier.fraction;
-    const v = parseTierValue(tier.value);
+    // pctOfValue tiers (NY RPTL 458-a): two percentage-of-value parts, each with its own cap
+    const v = tier.pctOfValue
+      ? Math.min(tier.pctOfValue * homeValue, tier.pctCap) + Math.min(tier.ratingShareOfValue * r / 100 * homeValue, tier.ratingCap)
+      : parseTierValue(tier.value);
     if (v === 'full') return homeValue * rate;
     return v > 0 ? Math.min(v, homeValue) * rate : 0;
   }

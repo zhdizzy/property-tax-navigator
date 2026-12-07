@@ -58,11 +58,17 @@ for (const st of Object.keys(STATES)) {
   // PR: the full exemption needs an SSA or retirement-system disability determination (CRIM AS-38), so 100% P&T gets the $50,000 tier
   const pr100 = solve(mk({ state: 'PR' }), CTX);
   ok(pr100.savings > 0 && pr100.savings < pr100.fullBill && !pr100.eligible.some(p => p.prog.noCredit), `PR 100% P&T: $50,000 tier, not a full exemption (${pr100.savings} of ${pr100.fullBill})`);
-  // NY RPTL 458-a(2): no rating + wartime service = the $12,000 wartime component, not the $40,000 disability maximum
+  // NY RPTL 458-a(2), exact: min(15% x value, $12,000) wartime part + min(rating / 2 x value, $40,000) disability part.
+  // No rating + wartime service = the wartime part alone. Same formula in all five tools (state-benefits/test/scoring.mjs).
   const nyWar = solve(mk({ state: 'NY', ratingRaw: 'unrated', rating: null, unrated: true, isPT: false, wartime: true }), CTX);
   ok(Math.abs(nyWar.savings - 12000 * STATES.NY.propertyTaxRate) < 1, `NY unrated wartime: $12,000 component only (${nyWar.savings})`);
-  const ny30 = solve(mk({ state: 'NY', ratingRaw: '30', rating: 30, isPT: false, wartime: true }), CTX);
-  ok(Math.abs(ny30.savings - 40000 * STATES.NY.propertyTaxRate) < 1, `NY 30% wartime: $40,000 disability portion unchanged (${ny30.savings})`);
+  for (const [r, home, v] of [[10, 350000, 29500], [20, 350000, 47000], [30, 350000, 52000], [70, 350000, 52000], [100, 350000, 52000], [30, 200000, 42000], [10, 150000, 19500], [100, 150000, 52000]]) {
+    const ny = solve(mk({ state: 'NY', ratingRaw: String(r), rating: r, isPT: false, wartime: true, homeValue: home }), CTX);
+    ok(Math.abs(ny.savings - v * STATES.NY.propertyTaxRate) < 1, `NY ${r}% wartime, $${home} home: $${v} of value (${ny.savings})`);
+  }
+  // NY RPTL 458 (eligible funds) needs a home bought with pension, bonus or insurance proceeds: never credited
+  const nyPeace = solve(mk({ state: 'NY', ratingRaw: '70', rating: 70, isPT: false, wartime: false }), CTX);
+  ok(!nyPeace.savings, `NY 70%, no wartime service: eligible funds exemption not credited (${nyPeace.savings})`);
   // FL s. 196.081(1)(b): the only missed-year refund is the purchase year, prorated from the date of transfer. No 4-year estimate.
   const flNever = solve(mk({ state: 'FL', mode: 'never' }), CTX);
   ok(flNever.lookback.estimate == null && /prorated as of the date of transfer/.test(flNever.lookback.text) && !/No refund is available for years in which no application was on file/.test(flNever.lookback.text), `FL missed years: purchase-year prorated refund stated, no multi-year estimate (${flNever.lookback.estimate})`);
