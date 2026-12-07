@@ -55,6 +55,17 @@ for (const st of Object.keys(STATES)) {
   ok(as.noProgram === true, 'AS: no program');
   const pr0 = solve(mk({ state: 'PR', rating: 0, ratingRaw: '0', isPT: false }), CTX);
   ok(pr0.best && pr0.savings > 0, `PR 0%: any-veteran tier ${pr0.savings}`);
+  // PR: the full exemption needs an SSA or retirement-system disability determination (CRIM AS-38), so 100% P&T gets the $50,000 tier
+  const pr100 = solve(mk({ state: 'PR' }), CTX);
+  ok(pr100.savings > 0 && pr100.savings < pr100.fullBill && !pr100.eligible.some(p => p.prog.noCredit), `PR 100% P&T: $50,000 tier, not a full exemption (${pr100.savings} of ${pr100.fullBill})`);
+  // NY RPTL 458-a(2): no rating + wartime service = the $12,000 wartime component, not the $40,000 disability maximum
+  const nyWar = solve(mk({ state: 'NY', ratingRaw: 'unrated', rating: null, unrated: true, isPT: false, wartime: true }), CTX);
+  ok(Math.abs(nyWar.savings - 12000 * STATES.NY.propertyTaxRate) < 1, `NY unrated wartime: $12,000 component only (${nyWar.savings})`);
+  const ny30 = solve(mk({ state: 'NY', ratingRaw: '30', rating: 30, isPT: false, wartime: true }), CTX);
+  ok(Math.abs(ny30.savings - 40000 * STATES.NY.propertyTaxRate) < 1, `NY 30% wartime: $40,000 disability portion unchanged (${ny30.savings})`);
+  // FL s. 196.081(1)(b): the only missed-year refund is the purchase year, prorated from the date of transfer. No 4-year estimate.
+  const flNever = solve(mk({ state: 'FL', mode: 'never' }), CTX);
+  ok(flNever.lookback.estimate == null && /prorated as of the date of transfer/.test(flNever.lookback.text) && !/No refund is available for years in which no application was on file/.test(flNever.lookback.text), `FL missed years: purchase-year prorated refund stated, no multi-year estimate (${flNever.lookback.estimate})`);
   const renter = solve(mk({ owns: 'renting' }), CTX);
   ok(Number.isFinite(renter.savings), 'renter: still computes');
   const spouse = solve(mk({ mode: 'spouse' }), CTX);

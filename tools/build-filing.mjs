@@ -9,7 +9,8 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(ROOT, 'data', 'filing-src');
 const OUT = join(ROOT, 'data', 'filing-data.js');
 const DEADLINE_TYPES = new Set(['fixed-date', 'taxable-status-date', 'rolling', 'varies-by-county', 'calendar-year', 'unverified']);
-const RETRO_TYPES = new Set(['fixed', 'local-option', 'none', 'unverified']);
+// 'conditional': a refund exists only in named circumstances (FL s. 196.081(1)(b)); the tool shows the rule and no multi-year estimate.
+const RETRO_TYPES = new Set(['fixed', 'conditional', 'local-option', 'none', 'unverified']);
 const RENEWAL_TYPES = new Set(['none', 'annual', 'on-change', 'varies', 'unverified']);
 const CONF = new Set(['verified', 'reported', 'unverified']);
 const JURIS = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR GU VI AS'.split(' ');
